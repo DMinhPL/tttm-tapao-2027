@@ -24,3 +24,21 @@ node_modules/
 # Operating system
 .DS_Store
 Thumbs.db
+
+
+.knowns/
+.agents/
+.claude/
+.gitnexus/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+KNOWNS.md
+OPENCODE.md
+GEMINI.md
+.github/
+
+skills-lock.json
+domain.md
+docs/
+.codex/

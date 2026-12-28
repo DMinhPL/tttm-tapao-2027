@@ -1,0 +1,16 @@
+/*
+Theme Name: US News
+Theme URI: https://example.com/us-news
+Author: TTTM Tapao Team
+Description: A news & magazine theme. Phase 1: static UI driven by dummy data (inc/dummy-data.php). Sections will be wired to real WordPress content step by step.
+Requires at least: 6.5
+Tested up to: 7.2
+Requires PHP: 7.4
+Version: 0.5.2
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: us-news
+Tags: news, magazine, two-columns, right-sidebar, custom-menu
+*/
+
+/* Main styles live in assets/css/main.css (enqueued in functions.php). */
