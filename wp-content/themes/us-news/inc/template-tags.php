@@ -44,6 +44,7 @@ function usnews_icon( $name ) {
 		'phone'    => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
 		'camera'   => '<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',
 		'arrow'    => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+		'home'     => '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor" stroke="none"/>',
 	);
 
 	if ( ! isset( $paths[ $name ] ) ) {
@@ -61,7 +62,42 @@ function usnews_icon( $name ) {
  */
 function usnews_cat_color( $cat ) {
 	$cats = usnews_dummy_categories();
-	return isset( $cats[ $cat ] ) ? $cats[ $cat ][1] : '#c8102e';
+	return isset( $cats[ $cat ] ) ? $cats[ $cat ][1] : '#354b9c';
+}
+
+/**
+ * Card data (same shape as the dummy posts) from a real WordPress post.
+ *
+ * @param WP_Post|int $post Post.
+ * @return array
+ */
+function usnews_post_card( $post ) {
+	$post = get_post( $post );
+	$cats = get_the_category( $post->ID );
+	// Prefer the most specific (child) category for the badge.
+	usort(
+		$cats,
+		static function ( $a, $b ) {
+			return (int) ( 0 === $a->parent ) - (int) ( 0 === $b->parent );
+		}
+	);
+	$cat = $cats ? $cats[0] : null;
+
+	return array(
+		'id'       => (string) $post->ID,
+		'title'    => get_the_title( $post ),
+		'excerpt'  => wp_trim_words( get_the_excerpt( $post ), 28 ),
+		'url'      => get_permalink( $post ),
+		'cat'      => $cat ? $cat->slug : '',
+		'cat_name' => $cat ? $cat->name : '',
+		'cat_url'  => $cat ? get_category_link( $cat ) : '',
+		'author'   => get_the_author_meta( 'display_name', $post->post_author ),
+		'date'     => get_the_date( '', $post ),
+		'comments' => 0,
+		'views'    => (int) get_post_meta( $post->ID, 'usnews_views', true ),
+		'image'    => 'usnews-wp-' . $post->ID,
+		'thumb'    => get_the_post_thumbnail_url( $post, 'medium_large' ),
+	);
 }
 
 /**
@@ -71,9 +107,10 @@ function usnews_cat_color( $cat ) {
  */
 function usnews_cat_badge( $post ) {
 	printf(
-		'<a class="cat-badge" href="#" style="--cat:%s">%s</a>',
+		'<a class="cat-badge" href="%3$s" style="--cat:%1$s">%2$s</a>',
 		esc_attr( usnews_cat_color( $post['cat'] ) ),
-		esc_html( $post['cat_name'] )
+		esc_html( $post['cat_name'] ),
+		esc_url( ! empty( $post['cat_url'] ) ? $post['cat_url'] : '#' )
 	);
 }
 
@@ -135,7 +172,7 @@ function usnews_card( $post, $variant = 'grid', $args = array() ) {
 	<article class="card card--<?php echo esc_attr( $variant ); ?>">
 		<?php if ( 'text' !== $variant ) : ?>
 			<a class="card__media" href="<?php echo esc_url( $post['url'] ); ?>" tabindex="-1" aria-hidden="true">
-				<img src="<?php echo esc_url( usnews_image_url( $post['image'], $args['size'][0], $args['size'][1] ) ); ?>" alt="" loading="lazy" width="<?php echo (int) $args['size'][0]; ?>" height="<?php echo (int) $args['size'][1]; ?>">
+				<img src="<?php echo esc_url( ! empty( $post['thumb'] ) ? $post['thumb'] : usnews_image_url( $post['image'], $args['size'][0], $args['size'][1] ) ); ?>" alt="" loading="lazy" width="<?php echo (int) $args['size'][0]; ?>" height="<?php echo (int) $args['size'][1]; ?>">
 				<?php if ( $args['video'] ) : ?>
 					<span class="card__play"><?php echo usnews_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				<?php endif; ?>

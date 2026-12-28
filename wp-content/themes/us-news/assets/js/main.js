@@ -17,7 +17,7 @@
 		/* On mobile, first tap on a dropdown parent expands it instead of navigating. */
 		nav.querySelectorAll( '.has-dropdown > a, .menu-item-has-children > a' ).forEach( function ( link ) {
 			link.addEventListener( 'click', function ( e ) {
-				if ( window.matchMedia( '(max-width: 1279px)' ).matches ) {
+				if ( window.matchMedia( '(max-width: 1023px)' ).matches ) {
 					var item = link.parentElement;
 					if ( ! item.classList.contains( 'is-expanded' ) ) {
 						e.preventDefault();

@@ -7,16 +7,16 @@
 
 /* 1. Tokens & base ------------------------------------------------------- */
 :root {
-	--c-primary: #c8102e;
-	--c-primary-dark: #9f0c24;
+	--c-primary: #354b9c;
+	--c-primary-dark: #283a7a;
 	--c-ink: #111827;
 	--c-text: #374151;
 	--c-muted: #6b7280;
 	--c-line: #e5e7eb;
 	--c-bg: #ffffff;
 	--c-soft: #f4f5f7;
-	--c-navy: #0b1a33;
-	--c-navy-2: #13264a;
+	--c-navy: #1c2a5c;
+	--c-navy-2: #26377a;
 
 	--f-head: "Source Serif 4", Georgia, "Times New Roman", serif;
 	--f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -408,7 +408,7 @@ button { cursor: pointer; }
 	width: 52px;
 	height: 52px;
 	border-radius: 50%;
-	background: rgba(200, 16, 46, .92);
+	background: rgba(53, 75, 156, .92);
 	color: #fff;
 	transform: translate(-50%, -50%);
 	box-shadow: 0 0 0 6px rgba(255, 255, 255, .25);
@@ -994,6 +994,60 @@ button { cursor: pointer; }
 
 .video-gallery__empty { padding: 20px; border: 1px dashed var(--c-line); border-radius: var(--radius); color: var(--c-muted); }
 
+/* 6d. Archives (category pages) ------------------------------------------ */
+.archive-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--c-line); }
+.archive-header__title { font-size: clamp(28px, 3.2vw, 40px); }
+.archive-header__desc { margin-top: 10px; color: var(--c-muted); font-size: 16px; }
+.archive-header__desc p { margin: 0; }
+
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+.cat-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 14px;
+	border: 1px solid var(--c-line);
+	border-radius: 999px;
+	color: var(--c-ink);
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.cat-chip:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.cat-chip.is-active { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.cat-chip__count { padding: 0 7px; border-radius: 999px; background: var(--c-soft); color: var(--c-muted); font-size: 12px; }
+.cat-chip.is-active .cat-chip__count { background: rgba(255, 255, 255, .2); color: #fff; }
+
+.archive-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gap); }
+.archive-list__lead { grid-column: 1 / -1; padding-bottom: 28px; border-bottom: 1px solid var(--c-line); }
+.archive-list__lead .card__title { font-size: 28px; }
+
+.archive-empty { padding: 40px 24px; border: 1px dashed var(--c-line); border-radius: var(--radius); color: var(--c-muted); text-align: center; }
+.archive-empty p { margin: 0 0 8px; font-size: 16px; }
+
+.pagination { margin-top: 40px; }
+.pagination .nav-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+.pagination .page-numbers {
+	display: inline-grid;
+	place-items: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--c-line);
+	border-radius: var(--radius);
+	color: var(--c-ink);
+	font-weight: 600;
+}
+
+.pagination .page-numbers.current,
+.pagination a.page-numbers:hover { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
+.pagination .page-numbers.dots { border: 0; }
+
+/* Home icon in the main menu */
+.main-menu__item--home > a .icon-home { width: 22px; height: 22px; }
+
 /* 7. Footer -------------------------------------------------------------- */
 .site-footer { margin-top: 24px; background: var(--c-navy); color: #94a3b8; font-size: 14px; }
 
@@ -1016,7 +1070,7 @@ button { cursor: pointer; }
 .footer-contact li { display: flex; align-items: center; gap: 10px; }
 .footer-contact .icon { color: var(--c-primary); }
 
-.site-footer__bottom { border-top: 1px solid rgba(255, 255, 255, .08); background: #07122a; }
+.site-footer__bottom { border-top: 1px solid rgba(255, 255, 255, .08); background: #151f47; }
 
 .site-footer__bottom-inner {
 	display: flex;
@@ -1080,8 +1134,8 @@ button { cursor: pointer; }
 	.layout-sidebar { grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
 }
 
-/* Hamburger navigation below 1280px (the full menu needs ~1210px). */
-@media (max-width: 1279px) {
+/* Hamburger navigation below 1024px. */
+@media (max-width: 1023px) {
 	.nav-toggle { display: grid; }
 
 	.main-nav__menu {
@@ -1181,6 +1235,8 @@ button { cursor: pointer; }
 	.related-posts__grid { grid-template-columns: 1fr; }
 	.post-nav__item--empty { display: none; }
 	.video-gallery__list { grid-template-columns: 1fr 1fr; gap: 14px; }
+	.archive-list { grid-template-columns: 1fr; }
+	.archive-list__lead .card__title { font-size: 22px; }
 	.video-gallery__now { font-size: 18px; }
 
 	.site-footer__grid { grid-template-columns: 1fr; gap: 28px; }

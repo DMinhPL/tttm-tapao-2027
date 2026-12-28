@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  */
 function usnews_dummy_categories() {
 	return array(
-		'world'         => array( 'World', '#c8102e' ),
+		'world'         => array( 'World', '#354b9c' ),
 		'national'      => array( 'National', '#1d4ed8' ),
 		'technology'    => array( 'Technology', '#0891b2' ),
 		'finance'       => array( 'Finance', '#15803d' ),
@@ -32,7 +32,7 @@ function usnews_dummy_categories() {
 		'lifestyle'     => array( 'Lifestyle', '#ca8a04' ),
 		'food'          => array( 'Food & Recipes', '#b45309' ),
 		'travel'        => array( 'Travel', '#0284c7' ),
-		'video'         => array( 'Video', '#dc2626' ),
+		'video'         => array( 'Video', '#354b9c' ),
 	);
 }
 

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'USNEWS_VERSION', '0.5.2' );
+define( 'USNEWS_VERSION', '0.7.0' );
 define( 'USNEWS_DIR', get_template_directory() );
 define( 'USNEWS_URI', get_template_directory_uri() );
 
@@ -16,6 +16,7 @@ require USNEWS_DIR . '/inc/template-tags.php';
 require USNEWS_DIR . '/inc/demo-routes.php';
 require USNEWS_DIR . '/inc/banner.php';
 require USNEWS_DIR . '/inc/video-gallery.php';
+require USNEWS_DIR . '/inc/menu.php';
 
 /**
  * Theme supports and menu locations.
@@ -40,12 +41,15 @@ function usnews_setup() {
 
 	register_nav_menus(
 		array(
-			'primary' => __( 'Primary Menu', 'us-news' ),
+			'primary' => __( 'Main Menu (header)', 'us-news' ),
 			'footer'  => __( 'Footer Menu', 'us-news' ),
 		)
 	);
 }
 add_action( 'after_setup_theme', 'usnews_setup' );
+
+// Archive titles without the "Category:" / "Tag:" prefix.
+add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 
 /**
  * Front-end assets.
