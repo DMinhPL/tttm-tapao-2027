@@ -1,0 +1,26 @@
+# Database credentials and environment
+wp-config.php
+.env
+.env.*
+!.env.example
+
+# Uploaded media
+wp-content/uploads/
+
+# Cache and temporary files
+wp-content/cache/
+wp-content/upgrade/
+wp-content/debug.log
+
+# Backup files
+*.sql
+*.sql.gz
+*.log
+*.zip
+
+# Dependencies
+node_modules/
+
+# Operating system
+.DS_Store
+Thumbs.db
