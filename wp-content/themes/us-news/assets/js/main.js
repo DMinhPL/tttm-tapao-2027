@@ -139,6 +139,162 @@
 		} );
 	} );
 
+	/*
+	 * Lightbox: photos (href = full image) and YouTube videos (data-youtube).
+	 * Links sharing a data-lightbox value form one group (prev/next). A card
+	 * may have two links to the same item; items are de-duplicated.
+	 */
+	( function () {
+		var box, stage, caption, counter, prevBtn, nextBtn, items = [], index = 0, opener = null, touchX = null;
+
+		function build() {
+			box = document.createElement( 'div' );
+			box.className = 'lightbox';
+			box.hidden = true;
+			box.setAttribute( 'role', 'dialog' );
+			box.setAttribute( 'aria-modal', 'true' );
+			box.setAttribute( 'aria-label', 'Xem ảnh / video' );
+			box.innerHTML =
+				'<div class="lightbox__stage" data-lb-stage></div>' +
+				'<p class="lightbox__caption" data-lb-caption></p>' +
+				'<span class="lightbox__counter" data-lb-counter></span>' +
+				'<button type="button" class="lightbox__btn lightbox__close" data-lb-close aria-label="Đóng">&times;</button>' +
+				'<button type="button" class="lightbox__btn lightbox__prev" data-lb-prev aria-label="Ảnh trước">&#8249;</button>' +
+				'<button type="button" class="lightbox__btn lightbox__next" data-lb-next aria-label="Ảnh sau">&#8250;</button>';
+			document.body.appendChild( box );
+			stage = box.querySelector( '[data-lb-stage]' );
+			caption = box.querySelector( '[data-lb-caption]' );
+			counter = box.querySelector( '[data-lb-counter]' );
+			prevBtn = box.querySelector( '[data-lb-prev]' );
+			nextBtn = box.querySelector( '[data-lb-next]' );
+
+			box.addEventListener( 'click', function ( e ) {
+				if ( e.target.closest( '[data-lb-close]' ) || e.target === box || e.target === stage ) {
+					close();
+				} else if ( e.target.closest( '[data-lb-prev]' ) ) {
+					show( index - 1 );
+				} else if ( e.target.closest( '[data-lb-next]' ) ) {
+					show( index + 1 );
+				}
+			} );
+			box.addEventListener( 'touchstart', function ( e ) {
+				touchX = e.touches[ 0 ].clientX;
+			}, { passive: true } );
+			box.addEventListener( 'touchend', function ( e ) {
+				if ( null === touchX ) {
+					return;
+				}
+				var dx = e.changedTouches[ 0 ].clientX - touchX;
+				touchX = null;
+				if ( Math.abs( dx ) > 50 ) {
+					show( index + ( dx < 0 ? 1 : -1 ) );
+				}
+			} );
+			document.addEventListener( 'keydown', function ( e ) {
+				if ( box.hidden ) {
+					return;
+				}
+				if ( 'Escape' === e.key ) {
+					close();
+				} else if ( 'ArrowLeft' === e.key ) {
+					show( index - 1 );
+				} else if ( 'ArrowRight' === e.key ) {
+					show( index + 1 );
+				} else if ( 'Tab' === e.key ) {
+					// Keep focus inside the dialog.
+					var f = [].slice.call( box.querySelectorAll( 'button:not([hidden]), iframe' ) );
+					var i = f.indexOf( document.activeElement );
+					if ( e.shiftKey && i <= 0 ) {
+						f[ f.length - 1 ].focus();
+						e.preventDefault();
+					} else if ( ! e.shiftKey && i === f.length - 1 ) {
+						f[ 0 ].focus();
+						e.preventDefault();
+					}
+				}
+			} );
+		}
+
+		function show( i ) {
+			if ( ! items.length ) {
+				return;
+			}
+			index = ( i + items.length ) % items.length;
+			var item = items[ index ];
+			stage.innerHTML = '';
+			if ( item.youtube ) {
+				var frame = document.createElement( 'iframe' );
+				frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent( item.youtube ) + '?autoplay=1&rel=0';
+				frame.title = item.caption || 'YouTube video';
+				frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+				frame.allowFullscreen = true;
+				frame.referrerPolicy = 'strict-origin-when-cross-origin';
+				frame.className = 'lightbox__video';
+				stage.appendChild( frame );
+			} else {
+				var img = document.createElement( 'img' );
+				img.className = 'lightbox__img';
+				img.alt = item.caption || '';
+				img.src = item.src;
+				stage.appendChild( img );
+				// Preload neighbours for instant next/prev.
+				[ index + 1, index - 1 ].forEach( function ( n ) {
+					var near = items[ ( n + items.length ) % items.length ];
+					if ( near && ! near.youtube ) {
+						( new Image() ).src = near.src;
+					}
+				} );
+			}
+			caption.textContent = item.caption || '';
+			caption.hidden = ! item.caption;
+			counter.textContent = items.length > 1 ? ( index + 1 ) + ' / ' + items.length : '';
+			prevBtn.hidden = nextBtn.hidden = items.length < 2;
+			box.setAttribute( 'aria-label', item.youtube ? 'Video' : 'Ảnh ' + ( index + 1 ) + ' / ' + items.length );
+		}
+
+		function close() {
+			box.hidden = true;
+			stage.innerHTML = ''; // Stops video playback.
+			document.documentElement.classList.remove( 'has-lightbox' );
+			if ( opener ) {
+				opener.focus();
+			}
+		}
+
+		document.addEventListener( 'click', function ( e ) {
+			var link = e.target.closest( '[data-lightbox]' );
+			if ( ! link || e.ctrlKey || e.metaKey || e.shiftKey || 0 !== e.button ) {
+				return;
+			}
+			e.preventDefault();
+			if ( ! box ) {
+				build();
+			}
+			var group = link.getAttribute( 'data-lightbox' );
+			var seen = {};
+			var key = function ( el ) {
+				return el.getAttribute( 'data-youtube' ) || el.getAttribute( 'href' );
+			};
+			items = [];
+			document.querySelectorAll( '[data-lightbox]' ).forEach( function ( el ) {
+				var k = key( el );
+				if ( el.getAttribute( 'data-lightbox' ) !== group || seen[ k ] ) {
+					return;
+				}
+				seen[ k ] = true;
+				items.push( { src: el.getAttribute( 'href' ), youtube: el.getAttribute( 'data-youtube' ), caption: el.getAttribute( 'data-caption' ) || '' } );
+			} );
+			opener = link;
+			document.documentElement.classList.add( 'has-lightbox' );
+			box.hidden = false;
+			var current = key( link );
+			show( Math.max( 0, items.findIndex( function ( it ) {
+				return ( it.youtube || it.src ) === current;
+			} ) ) );
+			box.querySelector( '[data-lb-close]' ).focus();
+		} );
+	}() );
+
 	/* Reading progress (article pages) */
 	var progress = document.querySelector( '.reading-progress' );
 	var article = document.querySelector( '.article' );
@@ -172,13 +328,73 @@
 					}
 				}, 2000 );
 			};
-			if ( navigator.clipboard ) {
-				navigator.clipboard.writeText( url ).then( done );
+			var fallback = function () {
+				window.prompt( 'Sao chép liên kết:', url );
+			};
+			// navigator.clipboard only exists on HTTPS (and localhost).
+			if ( navigator.clipboard && window.isSecureContext ) {
+				navigator.clipboard.writeText( url ).then( done, fallback );
 			} else {
-				window.prompt( '', url );
+				fallback();
 			}
 		} );
 	} );
+
+	/*
+	 * Sticky sidebar (see main.css). A sidebar that fits the screen sticks
+	 * right below the nav. A taller one follows the scroll direction: going
+	 * down it scrolls until its bottom is visible and sticks there; going up
+	 * it comes back down until its top sits below the nav again. Done by
+	 * moving the sticky `top` between minTop and the nav offset.
+	 */
+	var sidebar = document.querySelector( '.sidebar' );
+	if ( sidebar && window.matchMedia ) {
+		var wide = window.matchMedia( '(min-width: 961px)' );
+		var stickTop = null;
+		var lastY = window.scrollY;
+		var ticking = false;
+
+		var limits = function () {
+			var offset = parseFloat( getComputedStyle( sidebar ).getPropertyValue( '--sidebar-offset' ) ) || 80;
+			var minTop = Math.min( offset, window.innerHeight - sidebar.offsetHeight - 24 );
+			return { max: offset, min: minTop };
+		};
+
+		var apply = function () {
+			ticking = false;
+			if ( ! wide.matches ) {
+				sidebar.style.removeProperty( '--sidebar-top' );
+				stickTop = null;
+				lastY = window.scrollY;
+				return;
+			}
+			var lim = limits();
+			var y = window.scrollY;
+			if ( null === stickTop ) {
+				stickTop = lim.max;
+			}
+			// Down (positive delta) lowers top toward min, up raises it toward the nav.
+			stickTop = Math.max( lim.min, Math.min( lim.max, stickTop - ( y - lastY ) ) );
+			lastY = y;
+			sidebar.style.setProperty( '--sidebar-top', Math.round( stickTop ) + 'px' );
+		};
+
+		var schedule = function () {
+			if ( ! ticking ) {
+				ticking = true;
+				window.requestAnimationFrame( apply );
+			}
+		};
+
+		apply();
+		window.addEventListener( 'scroll', schedule, { passive: true } );
+		window.addEventListener( 'resize', schedule, { passive: true } );
+		window.addEventListener( 'load', schedule );
+		if ( window.ResizeObserver ) {
+			// Lazy images and tab switches change the sidebar height.
+			new ResizeObserver( schedule ).observe( sidebar );
+		}
+	}
 
 	/* Back to top */
 	var toTop = document.querySelector( '.back-to-top' );

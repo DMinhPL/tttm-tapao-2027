@@ -79,7 +79,7 @@ add_action( 'init', 'usnews_register_video_meta' );
 function usnews_video_meta_box() {
 	add_meta_box(
 		'usnews-videos',
-		__( 'Videos (Video Gallery template)', 'us-news' ),
+		'Videos',
 		'usnews_video_meta_box_render',
 		'page',
 		'normal',
@@ -126,16 +126,10 @@ function usnews_video_row( $index, $video = null ) {
  */
 function usnews_video_meta_box_render( $post ) {
 	wp_nonce_field( 'usnews_videos_save', 'usnews_videos_nonce' );
-	$videos   = usnews_get_videos( $post->ID );
-	$template = get_page_template_slug( $post );
+	$videos = usnews_get_videos( $post->ID );
 	?>
 	<div class="usnews-videos-box">
-		<?php if ( USNEWS_VIDEOS_TEMPLATE !== $template ) : ?>
-			<p class="usnews-videos-box__notice">
-				<?php esc_html_e( 'These videos are shown only when this page uses the "Video Gallery" template (Page settings → Template).', 'us-news' ); ?>
-			</p>
-		<?php endif; ?>
-		<p class="description"><?php esc_html_e( 'Paste a YouTube link for each video. The first video is shown in the large player. Use the arrows to change the order.', 'us-news' ); ?></p>
+		<p class="description">Dán link YouTube cho mỗi video. "+ Add video" thêm dòng mới lên đầu danh sách. Video đầu tiên hiển thị ở khung lớn (và trên trang chủ). Dùng mũi tên để đổi thứ tự.</p>
 		<ol class="usnews-video-list" data-list>
 			<?php
 			foreach ( $videos as $i => $video ) {

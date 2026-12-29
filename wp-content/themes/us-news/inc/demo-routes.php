@@ -136,6 +136,10 @@ function usnews_get_article() {
 			'thumb'    => get_the_post_thumbnail_url( $wp_post, 'full' ),
 			'body'     => apply_filters( 'the_content', $wp_post->post_content ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- core hook.
 			'tags'     => wp_list_pluck( get_the_tags( $wp_post->ID ) ? get_the_tags( $wp_post->ID ) : array(), 'name' ),
+			'cat_url'  => $cats ? get_category_link( $cats[0] ) : '',
+			'caption'  => wp_get_attachment_caption( get_post_thumbnail_id( $wp_post ) ),
+			'media'    => ! usnews_content_has_image( $wp_post->post_content, get_post_thumbnail_id( $wp_post ) ),
+			'real'     => true,
 		);
 		$prev_post  = get_previous_post();
 		$next_post  = get_next_post();
@@ -154,10 +158,30 @@ function usnews_get_article() {
 		return null;
 	}
 
-	$words                   = str_word_count( wp_strip_all_tags( $article['body'] ) );
+	// str_word_count() splits Vietnamese words on accented letters, so count by whitespace.
+	$words                   = count( preg_split( '/\s+/u', trim( wp_strip_all_tags( $article['body'] ) ), -1, PREG_SPLIT_NO_EMPTY ) );
 	$article['reading_time'] = max( 1, (int) ceil( $words / 220 ) );
 
-	// Related ("You might also like", 2 cards): still dummy until categories have real posts.
+	if ( ! empty( $article['real'] ) ) {
+		// Related: the newest other posts in the same category, else the latest posts.
+		$args = array(
+			'posts_per_page' => 2,
+			'post__not_in'   => array( (int) $article['id'] ),
+		);
+		if ( $cats ) {
+			$args['cat'] = $cats[0]->term_id;
+		}
+		$article['related'] = usnews_query_cards( $args );
+		if ( count( $article['related'] ) < 2 ) {
+			unset( $args['cat'] );
+			$args['post__not_in'] = array_merge( $args['post__not_in'], array_map( 'intval', wp_list_pluck( $article['related'], 'id' ) ) );
+			$args['posts_per_page'] = 2 - count( $article['related'] );
+			$article['related'] = array_merge( $article['related'], usnews_query_cards( $args ) );
+		}
+		return $article;
+	}
+
+	// Related ("You might also like", 2 cards) for demo posts: dummy cards.
 	$article['related'] = usnews_get_posts( $article['cat'], 3, 2 );
 	$article['related'] = array_values(
 		array_filter(
@@ -173,4 +197,47 @@ function usnews_get_article() {
 	$article['related'] = array_slice( $article['related'], 0, 2 );
 
 	return $article;
+}
+
+/**
+ * Whether post content already shows the given attachment (e.g. imported
+ * posts whose body starts with the featured image), so the article header
+ * does not print the same picture twice. Matches the file name without its
+ * size suffix, so a hotlinked copy of the same upload also counts.
+ *
+ * @param string $content       Raw post content.
+ * @param int    $attachment_id Featured image ID.
+ * @return bool
+ */
+function usnews_content_has_image( $content, $attachment_id ) {
+	if ( ! $attachment_id || ! preg_match_all( '/<img[^>]+src=["\']([^"\']+)/i', $content, $m ) ) {
+		return false;
+	}
+	$featured = array_filter(
+		array_map(
+			'usnews_image_key',
+			array( (string) get_attached_file( $attachment_id ), (string) get_post_meta( $attachment_id, '_usnews_live_src', true ) )
+		)
+	);
+	foreach ( $m[1] as $src ) {
+		if ( in_array( usnews_image_key( $src ), $featured, true ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Comparable key for an image path/URL: file name without size suffix,
+ * extension, accents, case or punctuation ("19.-Lời-thứ-ba-723x1024.png"
+ * and "19.-Loi-thu-ba.png" give the same key).
+ *
+ * @param string $src Path or URL.
+ * @return string Empty when too short to be meaningful.
+ */
+function usnews_image_key( $src ) {
+	$name = rawurldecode( wp_basename( (string) wp_parse_url( $src, PHP_URL_PATH ) ) );
+	$name = preg_replace( '/(-\d+x\d+|-scaled)?\.[a-z0-9]+$/i', '', $name );
+	$name = preg_replace( '/[^a-z0-9]/', '', strtolower( remove_accents( $name ) ) );
+	return strlen( $name ) > 4 ? $name : '';
 }

@@ -15,7 +15,7 @@ if ( ! $usnews_a ) {
 <footer class="article__footer">
 	<?php if ( ! empty( $usnews_a['tags'] ) ) : ?>
 		<div class="article__tags">
-			<span class="article__label"><?php esc_html_e( 'Tags', 'us-news' ); ?></span>
+			<span class="article__label">Chủ đề</span>
 			<div class="tag-cloud">
 				<?php foreach ( $usnews_a['tags'] as $usnews_tag ) : ?>
 					<a href="#">#<?php echo esc_html( $usnews_tag ); ?></a>
@@ -24,7 +24,7 @@ if ( ! $usnews_a ) {
 		</div>
 	<?php endif; ?>
 	<div class="article__share">
-		<span class="article__label"><?php esc_html_e( 'Share this story', 'us-news' ); ?></span>
+		<span class="article__label">Chia sẻ bài viết</span>
 		<?php usnews_share_buttons( $usnews_a ); ?>
 	</div>
 </footer>

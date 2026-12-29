@@ -13,11 +13,11 @@ if ( ! $usnews_a || ( empty( $usnews_a['prev'] ) && empty( $usnews_a['next'] ) )
 }
 
 $usnews_items = array(
-	'prev' => array( __( 'Previous article', 'us-news' ), $usnews_a['prev'] ?? null ),
-	'next' => array( __( 'Next article', 'us-news' ), $usnews_a['next'] ?? null ),
+	'prev' => array( 'Bài trước', $usnews_a['prev'] ?? null ),
+	'next' => array( 'Bài tiếp theo', $usnews_a['next'] ?? null ),
 );
 ?>
-<nav class="post-nav" aria-label="<?php esc_attr_e( 'More articles', 'us-news' ); ?>">
+<nav class="post-nav" aria-label="Bài viết khác">
 	<?php foreach ( $usnews_items as $usnews_dir => $usnews_item ) : ?>
 		<?php if ( empty( $usnews_item[1] ) ) : ?>
 			<span class="post-nav__item post-nav__item--empty"></span>

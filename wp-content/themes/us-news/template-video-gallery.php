@@ -21,7 +21,8 @@ get_header();
 				<?php
 				while ( have_posts() ) :
 					the_post();
-					$usnews_videos = usnews_get_videos( get_the_ID() );
+					$usnews_is_demo = usnews_videos_use_demo( get_the_ID() );
+					$usnews_videos  = usnews_page_videos( get_the_ID() );
 					$usnews_first  = $usnews_videos ? $usnews_videos[0] : null;
 					?>
 					<article id="post-<?php the_ID(); ?>" <?php post_class( 'article article--page' ); ?>>
@@ -31,6 +32,17 @@ get_header();
 							<div class="article__content entry-content">
 								<?php the_content(); ?>
 							</div>
+						<?php endif; ?>
+
+						<?php if ( $usnews_is_demo ) : ?>
+							<p class="album-meta">
+								<?php echo usnews_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<?php echo esc_html( count( $usnews_videos ) . ' video' ); ?>
+								<span class="album-meta__demo">Dữ liệu mẫu</span>
+							</p>
+							<?php if ( current_user_can( 'edit_post', get_the_ID() ) ) : ?>
+								<p class="library-empty">Đang hiển thị <strong>video mẫu</strong> (chỉ để xem bố cục). Video mẫu tự ẩn khi bạn thêm link YouTube trong khung "Videos" của trang này.</p>
+							<?php endif; ?>
 						<?php endif; ?>
 
 						<?php if ( $usnews_first ) : ?>
@@ -61,16 +73,19 @@ get_header();
 									</ol>
 								<?php endif; ?>
 							</section>
-						<?php elseif ( current_user_can( 'edit_post', get_the_ID() ) ) : ?>
+						<?php else : ?>
 							<p class="video-gallery__empty">
-								<?php esc_html_e( 'No videos yet. Add YouTube links in the "Videos" box when editing this page.', 'us-news' ); ?>
+								Chưa có video.
+								<?php if ( current_user_can( 'edit_post', get_the_ID() ) ) : ?>
+									Thêm link YouTube trong khung "Videos" khi sửa trang này.
+								<?php endif; ?>
 							</p>
 						<?php endif; ?>
 					</article>
 				<?php endwhile; ?>
 			</div>
 
-			<?php get_sidebar( null, array( 'ads' => false ) ); ?>
+			<?php get_sidebar(); ?>
 		</div>
 	</div>
 </main>

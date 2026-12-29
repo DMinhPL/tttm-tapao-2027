@@ -1,19 +1,20 @@
 <?php
 /**
- * Homepage hero: one large featured story + three secondary stories.
+ * Homepage hero: 4 stories, the first one large. Pinned posts first
+ * (Ghim lên đầu trang), then the newest posts. See usnews_hero_cards().
  *
  * @package us-news
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$usnews_featured = usnews_get_mixed_posts( array( 'world', 'national', 'technology', 'entertainment' ) );
+$usnews_featured = usnews_hero_cards( 4 );
 if ( ! $usnews_featured ) {
 	return;
 }
 $usnews_main = array_shift( $usnews_featured );
 ?>
-<section class="hero" aria-label="<?php esc_attr_e( 'Featured stories', 'us-news' ); ?>">
+<section class="hero" aria-label="Bài viết nổi bật">
 	<div class="hero__main">
 		<?php usnews_card( $usnews_main, 'overlay', array( 'size' => array( 1200, 800 ), 'heading' => 'h2', 'excerpt' => true ) ); ?>
 	</div>

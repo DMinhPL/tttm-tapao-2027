@@ -1,0 +1,121 @@
+.usnews-photos-box__notice {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+
+.usnews-photo-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	gap: 8px;
+	margin: 12px 0;
+	padding: 0;
+	list-style: none;
+}
+
+.usnews-photo-list:empty {
+	display: none;
+}
+
+.usnews-photo {
+	position: relative;
+	margin: 0;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 4px;
+	background: #f0f0f1;
+	cursor: move;
+}
+
+.usnews-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.usnews-photo:first-child::after {
+	content: "Bìa";
+	position: absolute;
+	left: 6px;
+	bottom: 6px;
+	padding: 1px 6px;
+	border-radius: 3px;
+	background: #354b9c;
+	color: #fff;
+	font-size: 11px;
+}
+
+.usnews-photo__remove {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.65);
+	color: #fff;
+	font-size: 16px;
+	line-height: 24px;
+	cursor: pointer;
+}
+
+.usnews-photo__remove:hover,
+.usnews-photo__remove:focus {
+	background: #b32d2e;
+}
+
+.usnews-photo.ui-sortable-placeholder {
+	visibility: visible !important;
+	border: 2px dashed #c3c4c7;
+	background: transparent;
+}
+
+.usnews-photos-box__count {
+	margin-left: 8px;
+	color: #646970;
+}
+
+/* "Album" box on the album index page. */
+.usnews-albums-box__actions .button {
+	margin-right: 6px;
+}
+
+.usnews-albums-table {
+	margin-top: 12px;
+}
+
+.usnews-albums-table td,
+.usnews-albums-table th {
+	vertical-align: middle;
+}
+
+.usnews-albums-table__cover {
+	width: 64px;
+}
+
+.usnews-albums-table__cover img,
+.usnews-albums-table__nocover {
+	display: block;
+	width: 56px;
+	height: 56px;
+	border-radius: 4px;
+	object-fit: cover;
+	background: #f0f0f1;
+}
+
+.usnews-albums-table__warn {
+	margin: 4px 0 0;
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.usnews-albums-box__empty {
+	padding: 12px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	color: #646970;
+}

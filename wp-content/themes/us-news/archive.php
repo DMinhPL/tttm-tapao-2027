@@ -45,7 +45,7 @@ get_header();
 				<header class="archive-header">
 					<nav class="breadcrumb" aria-label="<?php esc_attr_e( 'Breadcrumb', 'us-news' ); ?>">
 						<ol>
-							<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'us-news' ); ?></a></li>
+							<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a></li>
 							<?php foreach ( $usnews_crumbs as $usnews_crumb ) : ?>
 								<li><a href="<?php echo esc_url( $usnews_crumb[1] ); ?>"><?php echo esc_html( $usnews_crumb[0] ); ?></a></li>
 							<?php endforeach; ?>

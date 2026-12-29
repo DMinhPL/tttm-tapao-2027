@@ -20,26 +20,26 @@ defined( 'ABSPATH' ) || exit;
 <div class="topbar">
 	<div class="container topbar__inner">
 		<div class="topbar__left">
-			<span class="topbar__item"><?php echo usnews_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo esc_html( date_i18n( 'l, F j, Y' ) ); ?></span>
-			<span class="topbar__item topbar__weather"><?php echo usnews_icon( 'sun' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'New York', 'us-news' ); ?> <strong>21&deg;C</strong></span>
+			<span class="topbar__item"><?php echo usnews_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><time datetime="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"><?php echo esc_html( usnews_vn_date() ); ?></time></span>
+			<span class="topbar__item topbar__weather"><?php echo usnews_icon( 'sun' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Tánh Linh, Bình Thuận', 'us-news' ); ?> <strong>30&deg;C</strong></span>
 		</div>
 		<div class="topbar__right">
-			<label class="screen-reader-text" for="usnews-lang"><?php esc_html_e( 'Language', 'us-news' ); ?></label>
-			<select id="usnews-lang" class="topbar__lang">
-				<option>English</option>
-				<option>Español</option>
-				<option>Français</option>
-			</select>
 			<?php usnews_social_links( 'social-links social-links--topbar' ); ?>
 		</div>
 	</div>
 </div>
 
-<header class="site-header">
-	<div class="site-header__inner">
-		<?php usnews_header_banner(); ?>
-	</div>
-</header>
+<?php if ( usnews_header_is_full() ) : ?>
+	<header class="site-header">
+		<div class="site-header__inner">
+			<?php usnews_header_banner(); ?>
+		</div>
+	</header>
+<?php else : ?>
+	<header class="site-header site-header--compact">
+		<?php usnews_header_compact(); ?>
+	</header>
+<?php endif; ?>
 
 <nav class="main-nav" aria-label="<?php esc_attr_e( 'Primary', 'us-news' ); ?>">
 	<div class="container main-nav__inner">
@@ -81,14 +81,17 @@ defined( 'ABSPATH' ) || exit;
 
 <div class="ticker">
 	<div class="container ticker__inner">
-		<span class="ticker__label"><?php echo usnews_icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Breaking', 'us-news' ); ?></span>
+		<span class="ticker__label"><?php echo usnews_icon( 'bolt' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>Tin mới</span>
 		<div class="ticker__viewport">
 			<ul class="ticker__track">
-				<?php foreach ( usnews_get_mixed_posts( array( 'world', 'finance', 'sports', 'technology', 'politics', 'health' ), 1 ) as $post ) : ?>
-					<li><a href="<?php echo esc_url( $post['url'] ); ?>"><?php echo esc_html( $post['title'] ); ?></a></li>
+				<?php foreach ( usnews_latest_cards( 6 ) as $usnews_ticker_post ) : ?>
+					<li><a href="<?php echo esc_url( $usnews_ticker_post['url'] ); ?>"><?php echo esc_html( $usnews_ticker_post['title'] ); ?></a></li>
 				<?php endforeach; ?>
 			</ul>
 		</div>
-		<span class="ticker__time"><?php esc_html_e( 'Updated 12 min ago', 'us-news' ); ?></span>
+		<?php $usnews_last = get_lastpostmodified( 'gmt' ); ?>
+		<?php if ( $usnews_last ) : ?>
+			<span class="ticker__time">Cập nhật <?php echo esc_html( wp_date( 'H:i d/m/Y', strtotime( $usnews_last . ' UTC' ) ) ); ?></span>
+		<?php endif; ?>
 	</div>
 </div>

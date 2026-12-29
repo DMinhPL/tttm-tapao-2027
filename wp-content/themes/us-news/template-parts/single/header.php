@@ -14,10 +14,10 @@ if ( ! $usnews_a ) {
 $usnews_img = ! empty( $usnews_a['thumb'] ) ? $usnews_a['thumb'] : usnews_image_url( $usnews_a['image'], 1400, 800 );
 ?>
 <header class="article__header">
-	<nav class="breadcrumb" aria-label="<?php esc_attr_e( 'Breadcrumb', 'us-news' ); ?>">
+	<nav class="breadcrumb" aria-label="Đường dẫn">
 		<ol>
-			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'us-news' ); ?></a></li>
-			<li><a href="#"><?php echo esc_html( $usnews_a['cat_name'] ); ?></a></li>
+			<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a></li>
+			<li><a href="<?php echo esc_url( ! empty( $usnews_a['cat_url'] ) ? $usnews_a['cat_url'] : home_url( '/' ) ); ?>"><?php echo esc_html( $usnews_a['cat_name'] ); ?></a></li>
 			<li aria-current="page"><span><?php echo esc_html( $usnews_a['title'] ); ?></span></li>
 		</ol>
 	</nav>
@@ -36,23 +36,20 @@ $usnews_img = ! empty( $usnews_a['thumb'] ) ? $usnews_a['thumb'] : usnews_image_
 			<div>
 				<span class="article__author">
 					<?php
-					/* translators: %s: author name. */
-					echo esc_html( sprintf( __( 'By %s', 'us-news' ), $usnews_a['author'] ) );
+					echo esc_html( $usnews_a['author'] );
 					?>
 				</span>
 				<div class="post-meta">
 					<span class="post-meta__item"><?php echo usnews_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php echo esc_html( $usnews_a['date'] ); ?></span>
 					<span class="post-meta__item"><?php echo usnews_icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						<?php
-						/* translators: %d: minutes. */
-						echo esc_html( sprintf( _n( '%d min read', '%d min read', $usnews_a['reading_time'], 'us-news' ), $usnews_a['reading_time'] ) );
+						echo esc_html( sprintf( '%d phút đọc', $usnews_a['reading_time'] ) );
 						?>
 					</span>
 					<?php if ( ! empty( $usnews_a['views'] ) ) : ?>
 						<span class="post-meta__item"><?php echo usnews_icon( 'eye' ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<?php
-							/* translators: %s: view count. */
-							echo esc_html( sprintf( __( '%s views', 'us-news' ), number_format_i18n( $usnews_a['views'] ) ) );
+							echo esc_html( sprintf( '%s lượt xem', number_format_i18n( $usnews_a['views'] ) ) );
 							?>
 						</span>
 					<?php endif; ?>
@@ -63,7 +60,11 @@ $usnews_img = ! empty( $usnews_a['thumb'] ) ? $usnews_a['thumb'] : usnews_image_
 	</div>
 </header>
 
-<figure class="article__media">
-	<img src="<?php echo esc_url( $usnews_img ); ?>" alt="" width="1400" height="800" fetchpriority="high">
-	<figcaption><?php esc_html_e( 'Featured image caption goes here. Photo: Staff photographer', 'us-news' ); ?></figcaption>
-</figure>
+<?php if ( ! isset( $usnews_a['media'] ) || $usnews_a['media'] ) : ?>
+	<figure class="article__media">
+		<img src="<?php echo esc_url( $usnews_img ); ?>" alt="" width="1400" height="800" fetchpriority="high">
+		<?php if ( ! empty( $usnews_a['caption'] ) ) : ?>
+			<figcaption><?php echo esc_html( $usnews_a['caption'] ); ?></figcaption>
+		<?php endif; ?>
+	</figure>
+<?php endif; ?>

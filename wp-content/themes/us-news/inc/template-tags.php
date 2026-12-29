@@ -20,6 +20,22 @@ function usnews_image_url( $seed, $w = 800, $h = 500 ) {
 }
 
 /**
+ * Vietnamese long date, e.g. "Thứ Ba, 29/12/2026".
+ *
+ * Built by hand so it does not depend on the site locale (WPLANG) being vi.
+ * Uses the site timezone (Settings > General).
+ *
+ * @param int|null $timestamp Unix timestamp; defaults to now.
+ * @return string
+ */
+function usnews_vn_date( $timestamp = null ) {
+	$weekdays = array( 'Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy' );
+	$ts       = null === $timestamp ? time() : (int) $timestamp;
+
+	return $weekdays[ (int) wp_date( 'w', $ts ) ] . ', ' . wp_date( 'd/m/Y', $ts );
+}
+
+/**
  * Inline SVG icon (stroke icons, 24x24 grid).
  *
  * @param string $name Icon name.
@@ -66,6 +82,26 @@ function usnews_cat_color( $cat ) {
 }
 
 /**
+ * Card image for a real post: featured image, else first inline image, else
+ * the theme placeholder (never a random stock photo).
+ *
+ * @param WP_Post|int $post Post.
+ * @return string
+ */
+function usnews_post_image_url( $post ) {
+	$post = get_post( $post );
+	$url  = get_the_post_thumbnail_url( $post, 'medium_large' );
+	if ( $url ) {
+		return $url;
+	}
+	// Imported posts often have an inline image but no featured image.
+	if ( preg_match( '/<img[^>]+src=["\']([^"\']+)["\']/i', $post->post_content, $m ) ) {
+		return $m[1];
+	}
+	return USNEWS_URI . '/assets/images/placeholder.svg';
+}
+
+/**
  * Card data (same shape as the dummy posts) from a real WordPress post.
  *
  * @param WP_Post|int $post Post.
@@ -96,7 +132,7 @@ function usnews_post_card( $post ) {
 		'comments' => 0,
 		'views'    => (int) get_post_meta( $post->ID, 'usnews_views', true ),
 		'image'    => 'usnews-wp-' . $post->ID,
-		'thumb'    => get_the_post_thumbnail_url( $post, 'medium_large' ),
+		'thumb'    => usnews_post_image_url( $post ),
 	);
 }
 
@@ -168,10 +204,20 @@ function usnews_card( $post, $variant = 'grid', $args = array() ) {
 	);
 	$args     = wp_parse_args( $args, $defaults );
 	$tag      = in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args['heading'] : 'h3';
+	// Video cards (usnews_video_cards) open in the popup player instead of navigating.
+	$popup = '';
+	if ( ! empty( $post['youtube'] ) ) {
+		$popup = sprintf(
+			' data-lightbox="%1$s" data-youtube="%2$s" data-caption="%3$s"',
+			esc_attr( ! empty( $args['lightbox'] ) ? $args['lightbox'] : 'videos' ),
+			esc_attr( $post['youtube'] ),
+			esc_attr( $post['title'] )
+		);
+	}
 	?>
 	<article class="card card--<?php echo esc_attr( $variant ); ?>">
 		<?php if ( 'text' !== $variant ) : ?>
-			<a class="card__media" href="<?php echo esc_url( $post['url'] ); ?>" tabindex="-1" aria-hidden="true">
+			<a class="card__media<?php echo ! empty( $post['thumb'] ) && false !== strpos( $post['thumb'], 'hqdefault' ) ? ' card__media--yt43' : ''; ?>" href="<?php echo esc_url( $post['url'] ); ?>" tabindex="-1" aria-hidden="true"<?php echo $popup; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>>
 				<img src="<?php echo esc_url( ! empty( $post['thumb'] ) ? $post['thumb'] : usnews_image_url( $post['image'], $args['size'][0], $args['size'][1] ) ); ?>" alt="" loading="lazy" width="<?php echo (int) $args['size'][0]; ?>" height="<?php echo (int) $args['size'][1]; ?>">
 				<?php if ( $args['video'] ) : ?>
 					<span class="card__play"><?php echo usnews_icon( 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
@@ -183,7 +229,7 @@ function usnews_card( $post, $variant = 'grid', $args = array() ) {
 				<?php usnews_cat_badge( $post ); ?>
 			<?php endif; ?>
 			<<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput -- whitelisted. ?> class="card__title">
-				<a href="<?php echo esc_url( $post['url'] ); ?>"><?php echo esc_html( $post['title'] ); ?></a>
+				<a href="<?php echo esc_url( $post['url'] ); ?>"<?php echo $popup; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above. ?>><?php echo esc_html( $post['title'] ); ?></a>
 			</<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 			<?php usnews_post_meta( $post, $args['meta'] ); ?>
 			<?php if ( $args['excerpt'] ) : ?>
@@ -195,39 +241,34 @@ function usnews_card( $post, $variant = 'grid', $args = array() ) {
 }
 
 /**
- * Section heading with optional "View all" link.
+ * Section heading; links to the category archive when $cat is a real category.
  *
  * @param string $title Heading text.
  * @param string $cat   Category slug (for the accent color).
- * @param bool   $more  Show "View all" link.
+ * @param bool   $more  Link the title + show "Xem tất cả".
+ * @param string $url   Link target; defaults to the category archive of $cat.
  */
-function usnews_section_title( $title, $cat = '', $more = true ) {
+function usnews_section_title( $title, $cat = '', $more = true, $url = '' ) {
 	$color = $cat ? usnews_cat_color( $cat ) : 'var(--c-primary)';
+	if ( ! $url && $cat && $more ) {
+		$term = get_category_by_slug( $cat );
+		$url  = $term ? get_category_link( $term ) : '';
+	}
+	$url = $more ? $url : '';
 	?>
 	<div class="section-title" style="--cat:<?php echo esc_attr( $color ); ?>">
-		<h2 class="section-title__text"><?php echo esc_html( $title ); ?></h2>
-		<?php if ( $more ) : ?>
-			<a class="section-title__more" href="#"><?php esc_html_e( 'View all', 'us-news' ); ?> <?php echo usnews_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+		<h2 class="section-title__text">
+			<?php if ( $url ) : ?>
+				<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $title ); ?></a>
+			<?php else : ?>
+				<?php echo esc_html( $title ); ?>
+			<?php endif; ?>
+		</h2>
+		<?php if ( $url ) : ?>
+			<a class="section-title__more" href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( 'Xem tất cả: ' . $title ); ?>">Xem tất cả <?php echo usnews_icon( 'arrow' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 		<?php endif; ?>
 	</div>
 	<?php
-}
-
-/**
- * Ad placeholder box.
- *
- * @param int    $w     Width.
- * @param int    $h     Height.
- * @param string $class Extra class.
- */
-function usnews_ad( $w, $h, $class = '' ) {
-	printf(
-		'<div class="ad-slot %1$s" style="--ad-w:%2$dpx;--ad-ratio:%2$d/%3$d"><span>%4$s %2$d&times;%3$d</span></div>',
-		esc_attr( $class ),
-		(int) $w,
-		(int) $h,
-		esc_html__( 'Advertisement', 'us-news' )
-	);
 }
 
 /**
@@ -280,40 +321,22 @@ function usnews_fallback_menu() {
 }
 
 /**
- * Share buttons (real share URLs + copy link).
+ * Share buttons: Facebook + copy link only (user decision 2026-12-29).
  *
  * @param array  $post  Post array (title, url).
  * @param string $class Extra wrapper class.
  */
 function usnews_share_buttons( $post, $class = '' ) {
-	$url   = rawurlencode( $post['url'] );
-	$title = rawurlencode( $post['title'] );
-	$links = array(
-		'facebook' => array( 'Facebook', 'f', 'https://www.facebook.com/sharer/sharer.php?u=' . $url ),
-		'x'        => array( 'X', 'X', 'https://x.com/intent/post?url=' . $url . '&text=' . $title ),
-		'linkedin' => array( 'LinkedIn', 'in', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ),
-		'whatsapp' => array( 'WhatsApp', 'wa', 'https://wa.me/?text=' . $title . '%20' . $url ),
-		'email'    => array( __( 'Email', 'us-news' ), '', 'mailto:?subject=' . $title . '&body=' . $url ),
-	);
+	$facebook = 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode( $post['url'] );
 
 	echo '<ul class="share ' . esc_attr( $class ) . '">';
-	foreach ( $links as $key => $link ) {
-		printf(
-			'<li><a class="share__btn share__btn--%1$s" href="%2$s" target="_blank" rel="noopener noreferrer" aria-label="%3$s"><span aria-hidden="true">%4$s</span><span class="share__text">%5$s</span></a></li>',
-			esc_attr( $key ),
-			esc_url( $link[2] ),
-			/* translators: %s: network name. */
-			esc_attr( sprintf( __( 'Share on %s', 'us-news' ), $link[0] ) ),
-			'email' === $key ? usnews_icon( 'mail' ) : esc_html( $link[1] ), // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG or escaped.
-			esc_html( $link[0] )
-		);
-	}
 	printf(
-		'<li><button type="button" class="share__btn share__btn--copy" data-copy-url="%1$s" data-copied-label="%2$s" aria-label="%3$s"><span aria-hidden="true">%4$s</span><span class="share__text">%3$s</span></button></li>',
-		esc_attr( $post['url'] ),
-		esc_attr__( 'Link copied!', 'us-news' ),
-		esc_attr__( 'Copy link', 'us-news' ),
-		'&#128279;'
+		'<li><a class="share__btn share__btn--facebook" href="%1$s" target="_blank" rel="noopener noreferrer" aria-label="Chia sẻ lên Facebook"><span aria-hidden="true">f</span><span class="share__text">Facebook</span></a></li>',
+		esc_url( $facebook )
+	);
+	printf(
+		'<li><button type="button" class="share__btn share__btn--copy" data-copy-url="%1$s" data-copied-label="Đã sao chép!" aria-label="Sao chép liên kết"><span aria-hidden="true">&#128279;</span><span class="share__text">Sao chép liên kết</span></button></li>',
+		esc_attr( $post['url'] )
 	);
 	echo '</ul>';
 }

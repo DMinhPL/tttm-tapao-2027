@@ -36,7 +36,7 @@ get_header();
 
 						<footer class="article__footer">
 							<div class="article__share">
-								<span class="article__label"><?php esc_html_e( 'Share', 'us-news' ); ?></span>
+								<span class="article__label">Chia sẻ</span>
 								<?php
 								usnews_share_buttons(
 									array(
@@ -51,7 +51,7 @@ get_header();
 				<?php endwhile; ?>
 			</div>
 
-			<?php get_sidebar( null, array( 'ads' => false ) ); ?>
+			<?php get_sidebar(); ?>
 		</div>
 	</div>
 </main>

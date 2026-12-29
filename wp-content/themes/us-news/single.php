@@ -37,7 +37,7 @@ get_header();
 					<?php get_template_part( 'template-parts/single/related', null, array( 'article' => $usnews_article ) ); ?>
 				</div>
 
-				<?php get_sidebar( null, array( 'ads' => false ) ); ?>
+				<?php get_sidebar(); ?>
 			</div>
 		<?php endif; ?>
 	</div>

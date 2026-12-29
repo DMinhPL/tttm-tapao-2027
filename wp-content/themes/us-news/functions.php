@@ -7,16 +7,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'USNEWS_VERSION', '0.7.0' );
+define( 'USNEWS_VERSION', '0.9.14' );
 define( 'USNEWS_DIR', get_template_directory() );
 define( 'USNEWS_URI', get_template_directory_uri() );
 
 require USNEWS_DIR . '/inc/dummy-data.php';
 require USNEWS_DIR . '/inc/template-tags.php';
+require USNEWS_DIR . '/inc/home-data.php';
 require USNEWS_DIR . '/inc/demo-routes.php';
 require USNEWS_DIR . '/inc/banner.php';
 require USNEWS_DIR . '/inc/video-gallery.php';
+require USNEWS_DIR . '/inc/photo-albums.php';
+require USNEWS_DIR . '/inc/library.php';
 require USNEWS_DIR . '/inc/menu.php';
+require USNEWS_DIR . '/inc/customizer.php';
+require USNEWS_DIR . '/inc/sidebar-widgets.php';
+require USNEWS_DIR . '/inc/hero-pins.php';
+require USNEWS_DIR . '/inc/post-views-admin.php';
 
 /**
  * Theme supports and menu locations.
@@ -42,7 +49,10 @@ function usnews_setup() {
 	register_nav_menus(
 		array(
 			'primary' => __( 'Main Menu (header)', 'us-news' ),
-			'footer'  => __( 'Footer Menu', 'us-news' ),
+			'footer-1' => 'Footer – cột 1',
+			'footer-2' => 'Footer – cột 2',
+			'footer-3' => 'Footer – cột 3',
+			'footer'   => 'Footer – dòng dưới cùng',
 		)
 	);
 }
@@ -57,7 +67,7 @@ add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 function usnews_enqueue_assets() {
 	wp_enqueue_style(
 		'usnews-fonts',
-		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap',
+		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Sans+3:wght@600;700&display=swap',
 		array(),
 		null
 	);

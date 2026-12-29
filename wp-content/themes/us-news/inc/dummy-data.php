@@ -363,15 +363,72 @@ function usnews_dummy_social() {
 	);
 }
 
+
 /**
- * Footer link columns.
+ * Sample photo albums for the Hình ảnh page (shown only while no real album
+ * exists). slug => [ title, days ago, photo count, intro ].
  *
- * @return array title => [ labels ]
+ * @return array
  */
-function usnews_dummy_footer_links() {
+function usnews_dummy_albums() {
 	return array(
-		__( 'Useful Links', 'us-news' )   => array( 'About Us', 'Our Team', 'Contact', 'Privacy Policy', 'Terms of Use', 'Corrections', 'Sitemap' ),
-		__( 'Advertise', 'us-news' )      => array( 'Media Kit', 'Ad Sizes', 'Sponsored Content', 'Classifieds', 'Events', 'Partnerships', 'Rates' ),
-		__( 'Sections', 'us-news' )       => array( 'World', 'National', 'Finance', 'Technology', 'Sports', 'Lifestyle', 'Travel' ),
+		'le-duc-me-hon-xac-len-troi'  => array( 'Đại lễ Đức Mẹ Hồn Xác Lên Trời', 4, 16, 'Hàng ngàn khách hành hương về Tàpao dâng lễ kính Đức Mẹ Hồn Xác Lên Trời.' ),
+		'mung-chua-giang-sinh'        => array( 'Mừng Chúa Giáng Sinh tại Trung tâm', 9, 12, 'Hang đá, đèn hoa và Thánh lễ đêm Giáng Sinh bên Mẹ Tàpao.' ),
+		'thang-hoa-kinh-duc-me'       => array( 'Dâng hoa kính Đức Mẹ tháng Năm', 21, 10, 'Các ca đoàn và đội dâng hoa từ các giáo xứ trong giáo phận.' ),
+		'hanh-huong-giao-xu'          => array( 'Hành hương của các giáo xứ', 35, 14, 'Đoàn hành hương từ nhiều giáo xứ lần chuỗi và viếng Đàng Thánh Giá.' ),
+		'chau-thanh-the-dem'          => array( 'Đêm Chầu Thánh Thể', 48, 8, 'Giờ chầu Thánh Thể và lần chuỗi Mân Côi dưới chân tượng Đức Mẹ.' ),
+		'canh-quan-trung-tam'         => array( 'Cảnh quan Trung tâm Thánh Mẫu Tàpao', 60, 18, 'Núi Tàpao, quảng trường và những góc cầu nguyện trong khuôn viên.' ),
+		'khoa-hoc-giao-ly'            => array( 'Khóa học Giáo lý hè', 75, 9, 'Các em thiếu nhi tham dự khóa giáo lý hè tại Trung tâm.' ),
+	);
+}
+
+/**
+ * One sample album as a card + its photos (picsum placeholders, varied sizes).
+ *
+ * @param string $slug Album slug from usnews_dummy_albums().
+ * @return array|null title, slug, intro, date, count, thumb, photos[ full, thumb, caption ].
+ */
+function usnews_dummy_album( $slug ) {
+	$albums = usnews_dummy_albums();
+	if ( ! isset( $albums[ $slug ] ) ) {
+		return null;
+	}
+	list( $title, $days, $count, $intro ) = $albums[ $slug ];
+	$sizes  = array( array( 1600, 1067 ), array( 1067, 1600 ), array( 1600, 900 ), array( 1400, 1400 ) );
+	$photos = array();
+	for ( $i = 0; $i < $count; $i++ ) {
+		$size     = $sizes[ ( crc32( $slug ) + $i ) % count( $sizes ) ];
+		$seed     = 'tapao-' . $slug . '-' . $i;
+		$photos[] = array(
+			'full'    => usnews_image_url( $seed, $size[0], $size[1] ),
+			'thumb'   => usnews_image_url( $seed, 600, 600 ),
+			'caption' => sprintf( '%s – ảnh %d', $title, $i + 1 ),
+		);
+	}
+	return array(
+		'slug'   => $slug,
+		'title'  => $title,
+		'intro'  => $intro,
+		'date'   => wp_date( get_option( 'date_format' ), time() - $days * DAY_IN_SECONDS ),
+		'count'  => $count,
+		'thumb'  => usnews_image_url( 'tapao-' . $slug . '-0', 800, 600 ),
+		'photos' => $photos,
+	);
+}
+
+/**
+ * Sample videos for the Video Clip page (shown only while it has no videos).
+ * Real, public YouTube videos about TTTM Tàpao; titles from YouTube oEmbed
+ * (checked 2026-12-29). Same shape as usnews_get_videos().
+ *
+ * @return array[] Each: title, id.
+ */
+function usnews_dummy_videos() {
+	return array(
+		array( 'title' => 'Trung Tâm Thánh Mẫu Tàpao năm 2023', 'id' => 'N6SaQlj-Rgs' ),
+		array( 'title' => 'Tàpao nghĩa là gì?', 'id' => '_VLJ4CjlGhA' ),
+		array( 'title' => 'Kinh Đức Mẹ Tàpao', 'id' => 'ty7KJtjQ1Mg' ),
+		array( 'title' => 'Giới thiệu Trung tâm hành hương Thánh Mẫu Tàpao', 'id' => '0oX9gOWHA0c' ),
+		array( 'title' => 'Phóng sự Trung Tâm Thánh Mẫu Tà Pao, xã Đồng Kho, huyện Tánh Linh', 'id' => 'D5llEIRi8wo' ),
 	);
 }

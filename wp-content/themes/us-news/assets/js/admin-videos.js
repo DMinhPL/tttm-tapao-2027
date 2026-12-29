@@ -39,7 +39,8 @@
 		var wrap = document.createElement( 'div' );
 		wrap.innerHTML = html.trim();
 		var row = wrap.firstElementChild;
-		list.appendChild( row );
+		// Newest first: long libraries (Video Clip) keep the latest video on top.
+		list.insertBefore( row, list.firstChild );
 		row.querySelector( 'input' ).focus();
 	} );
 

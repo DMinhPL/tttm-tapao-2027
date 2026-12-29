@@ -2,8 +2,8 @@
 /**
  * Homepage.
  *
- * Phase 1: every section renders dummy data. Order/layout is defined here so
- * sections can be rearranged or wired to real content independently.
+ * Hero = latest posts; blocks below are fed by real categories as listed in
+ * usnews_home_blocks() (inc/home-data.php).
  *
  * @package us-news
  */
@@ -20,33 +20,27 @@ get_header();
 		<div class="layout-sidebar">
 			<div class="layout-sidebar__main">
 				<?php
-				get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'world', 'layout' => 'split' ) );
-				get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'technology', 'layout' => 'grid' ) );
-				usnews_ad( 728, 90, 'ad-slot--inline' );
+				foreach ( usnews_home_blocks() as $usnews_block ) {
+					if ( isset( $usnews_block['pair'] ) ) {
+						echo '<div class="columns-2">';
+						// Each item: a category slug (column layout) or array( cat, layout ).
+						foreach ( $usnews_block['pair'] as $usnews_item ) {
+							$usnews_item = is_array( $usnews_item ) ? $usnews_item : array( 'cat' => $usnews_item );
+							get_template_part( 'template-parts/home/category-block', null, $usnews_item + array( 'layout' => 'column' ) );
+						}
+						echo '</div>';
+					} elseif ( isset( $usnews_block['video'] ) ) {
+						get_template_part( 'template-parts/home/video-block' );
+					} else {
+						get_template_part( 'template-parts/home/category-block', null, $usnews_block );
+					}
+				}
 				?>
-				<div class="columns-2">
-					<?php
-					get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'finance', 'layout' => 'column' ) );
-					get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'politics', 'layout' => 'column' ) );
-					?>
-				</div>
-				<?php
-				get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'sports', 'layout' => 'stack' ) );
-				get_template_part( 'template-parts/home/video-block' );
-				?>
-				<div class="columns-2">
-					<?php
-					get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'health', 'layout' => 'column' ) );
-					get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'lifestyle', 'layout' => 'column' ) );
-					?>
-				</div>
-				<?php get_template_part( 'template-parts/home/category-block', null, array( 'cat' => 'food', 'layout' => 'grid' ) ); ?>
 			</div>
 
 			<?php get_sidebar(); ?>
 		</div>
 
-		<?php usnews_ad( 970, 90, 'ad-slot--wide' ); ?>
 		<?php get_template_part( 'template-parts/home/gallery' ); ?>
 
 	</div>
