@@ -350,18 +350,7 @@ function usnews_dummy_nav_rest() {
 	);
 }
 
-/**
- * Social profiles: key => [ label, short mark, profile URL ].
- * The site only uses Facebook and YouTube. Set the real URLs here.
- *
- * @return array
- */
-function usnews_dummy_social() {
-	return array(
-		'facebook' => array( 'Facebook', 'f', '#' ),
-		'youtube'  => array( 'YouTube', '▶', '#' ),
-	);
-}
+// Social profile links: Customize > Mạng xã hội (usnews_social_profiles() in inc/customizer.php).
 
 
 /**

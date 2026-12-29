@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'USNEWS_VERSION', '0.9.14' );
+define( 'USNEWS_VERSION', '0.9.24' );
 define( 'USNEWS_DIR', get_template_directory() );
 define( 'USNEWS_URI', get_template_directory_uri() );
 
@@ -24,6 +24,9 @@ require USNEWS_DIR . '/inc/customizer.php';
 require USNEWS_DIR . '/inc/sidebar-widgets.php';
 require USNEWS_DIR . '/inc/hero-pins.php';
 require USNEWS_DIR . '/inc/post-views-admin.php';
+require USNEWS_DIR . '/inc/search.php';
+require USNEWS_DIR . '/inc/intro-posts.php';
+require USNEWS_DIR . '/inc/weather.php';
 
 /**
  * Theme supports and menu locations.

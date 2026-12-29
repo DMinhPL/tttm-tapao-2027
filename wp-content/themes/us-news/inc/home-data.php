@@ -305,7 +305,7 @@ function usnews_remember_viewed( array $ids ) {
  * beacon then.
  */
 function usnews_count_view() {
-	if ( ! is_singular( 'post' ) || current_user_can( 'edit_posts' ) ) {
+	if ( ! is_singular( usnews_article_post_types() ) || current_user_can( 'edit_posts' ) ) {
 		return;
 	}
 	$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';

@@ -53,6 +53,12 @@ function usnews_icon( $name ) {
 		'play'     => '<path d="M8 5v14l11-7z" fill="currentColor"/>',
 		'pin'      => '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 		'sun'      => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+		'moon'      => '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+		'cloud-sun' => '<path d="M12 3v1.5M5.6 5.6l1 1M3 12h1.5M18.4 5.6l-1 1"/><path d="M8.3 10.2a4 4 0 0 1 7.4-1.4"/><path d="M8 20h9a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.5A3.3 3.3 0 0 0 8 20z"/>',
+		'cloud'     => '<path d="M7 19h10a4.5 4.5 0 0 0 .6-9 6 6 0 0 0-11.4 1.8A3.6 3.6 0 0 0 7 19z"/>',
+		'fog'       => '<path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.6A3.2 3.2 0 0 0 7 14z"/><path d="M4 18h16M6 21h12"/>',
+		'rain'      => '<path d="M7 15h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.6A3.2 3.2 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+		'storm'     => '<path d="M7 14h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.4 1.6A3.2 3.2 0 0 0 7 14z"/><path d="m12.5 15-2.5 4h3l-2 3"/>',
 		'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 		'chevron'  => '<path d="m6 9 6 6 6-6"/>',
 		'bolt'     => '<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
@@ -347,8 +353,12 @@ function usnews_share_buttons( $post, $class = '' ) {
  * @param string $class Wrapper class.
  */
 function usnews_social_links( $class = 'social-links' ) {
+	$profiles = usnews_social_profiles(); // Customize > Mạng xã hội (inc/customizer.php).
+	if ( ! $profiles ) {
+		return;
+	}
 	echo '<ul class="' . esc_attr( $class ) . '">';
-	foreach ( usnews_dummy_social() as $key => $social ) {
+	foreach ( $profiles as $key => $social ) {
 		printf(
 			'<li><a class="social social--%1$s" href="%4$s" target="_blank" rel="noopener noreferrer" aria-label="%2$s"><span aria-hidden="true">%3$s</span></a></li>',
 			esc_attr( $key ),

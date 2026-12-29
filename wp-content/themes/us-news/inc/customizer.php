@@ -388,3 +388,75 @@ function usnews_get_header_text( $mod ) {
 	$fields = usnews_header_text_fields();
 	return isset( $fields[ $mod ] ) ? trim( (string) get_theme_mod( $mod, $fields[ $mod ][1] ) ) : '';
 }
+
+/**
+ * Social profiles shown as icons in the topbar and footer.
+ * key => [ label, icon text, default URL, URL must contain ].
+ *
+ * @return array
+ */
+function usnews_social_fields() {
+	return array(
+		'facebook' => array( 'Facebook', 'f', 'https://www.facebook.com/trungtamthanhmautapao.org', 'facebook.com' ),
+		'youtube'  => array( 'YouTube', '▶', 'https://www.youtube.com/channel/UCQhxtDDHenxxGq34DyaQ-iA', 'youtube.com' ),
+	);
+}
+
+/**
+ * Configured profiles with a URL (empty ones are left out).
+ *
+ * @return array key => [ label, icon text, URL ].
+ */
+function usnews_social_profiles() {
+	$out = array();
+	foreach ( usnews_social_fields() as $key => $f ) {
+		$url = trim( (string) get_theme_mod( 'usnews_social_' . $key, $f[2] ) );
+		if ( '' !== $url ) {
+			$out[ $key ] = array( $f[0], $f[1], $url );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Customize > Mạng xã hội.
+ *
+ * @param WP_Customize_Manager $wp_customize Manager.
+ */
+function usnews_customize_register_social( $wp_customize ) {
+	$wp_customize->add_section(
+		'usnews_social',
+		array(
+			'title'       => 'Mạng xã hội',
+			'description' => 'Liên kết của các biểu tượng mạng xã hội ở thanh trên cùng và chân trang. Để trống để ẩn biểu tượng đó.',
+			'priority'    => 36,
+		)
+	);
+	foreach ( usnews_social_fields() as $key => $f ) {
+		$wp_customize->add_setting(
+			'usnews_social_' . $key,
+			array(
+				'default'           => $f[2],
+				'sanitize_callback' => static function ( $value, $setting ) use ( $f ) {
+					$value = esc_url_raw( trim( (string) $value ), array( 'https', 'http' ) );
+					if ( '' === $value ) {
+						return '';
+					}
+					$host = (string) wp_parse_url( $value, PHP_URL_HOST );
+					return false !== stripos( $host, $f[3] ) ? $value : new WP_Error( 'invalid', sprintf( 'Liên kết %s phải là địa chỉ %s.', $f[0], $f[3] ) );
+				},
+			)
+		);
+		$wp_customize->add_control(
+			'usnews_social_' . $key,
+			array(
+				'section'     => 'usnews_social',
+				'type'        => 'url',
+				'label'       => $f[0],
+				'description' => 'Ví dụ: ' . $f[2],
+				'input_attrs' => array( 'placeholder' => 'https://' ),
+			)
+		);
+	}
+}
+add_action( 'customize_register', 'usnews_customize_register_social' );

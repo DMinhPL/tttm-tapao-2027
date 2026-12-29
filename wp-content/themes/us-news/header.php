@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 	<div class="container topbar__inner">
 		<div class="topbar__left">
 			<span class="topbar__item"><?php echo usnews_icon( 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><time datetime="<?php echo esc_attr( wp_date( 'Y-m-d' ) ); ?>"><?php echo esc_html( usnews_vn_date() ); ?></time></span>
-			<span class="topbar__item topbar__weather"><?php echo usnews_icon( 'sun' ); // phpcs:ignore WordPress.Security.EscapeOutput ?><?php esc_html_e( 'Tánh Linh, Bình Thuận', 'us-news' ); ?> <strong>30&deg;C</strong></span>
+			<?php usnews_weather_topbar(); // Live weather (inc/weather.php). ?>
 		</div>
 		<div class="topbar__right">
 			<?php usnews_social_links( 'social-links social-links--topbar' ); ?>
@@ -71,9 +71,9 @@ defined( 'ABSPATH' ) || exit;
 	<div class="search-panel" id="usnews-search" hidden>
 		<div class="container">
 			<form role="search" method="get" class="search-panel__form" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-				<label class="screen-reader-text" for="usnews-s"><?php esc_html_e( 'Search for:', 'us-news' ); ?></label>
-				<input type="search" id="usnews-s" name="s" placeholder="<?php esc_attr_e( 'Search news, topics, authors…', 'us-news' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>">
-				<button type="submit"><?php esc_html_e( 'Search', 'us-news' ); ?></button>
+				<label class="screen-reader-text" for="usnews-s">Tìm kiếm:</label>
+				<input type="search" id="usnews-s" name="s" placeholder="Tìm bài viết, chủ đề…" value="<?php echo esc_attr( get_search_query() ); ?>">
+				<button type="submit">Tìm kiếm</button>
 			</form>
 		</div>
 	</div>

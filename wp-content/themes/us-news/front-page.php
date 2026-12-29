@@ -17,6 +17,8 @@ get_header();
 
 		<?php get_template_part( 'template-parts/home/hero' ); ?>
 
+		<?php get_template_part( 'template-parts/home/intro-block' ); ?>
+
 		<div class="layout-sidebar">
 			<div class="layout-sidebar__main">
 				<?php

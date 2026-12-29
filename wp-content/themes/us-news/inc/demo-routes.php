@@ -45,7 +45,7 @@ function usnews_demo_current_post() {
  * @return bool
  */
 function usnews_is_article_view() {
-	return is_singular( 'post' ) || null !== usnews_demo_current_post();
+	return is_singular( usnews_article_post_types() ) || null !== usnews_demo_current_post();
 }
 
 /**
@@ -116,7 +116,7 @@ function usnews_get_article() {
 		$next            = usnews_get_posts( $demo['cat'], 1, $n + 1 );
 		$article['prev'] = $prev ? $prev[0] : null;
 		$article['next'] = $next ? $next[0] : null;
-	} elseif ( is_singular( 'post' ) ) {
+	} elseif ( is_singular( usnews_article_post_types() ) ) {
 		$wp_post    = get_queried_object();
 		$cats       = get_the_category( $wp_post->ID );
 		$cat_slug   = $cats ? $cats[0]->slug : 'world';
@@ -152,6 +152,11 @@ function usnews_get_article() {
 				'thumb' => get_the_post_thumbnail_url( $p, 'medium' ),
 			) : null;
 		};
+		if ( USNEWS_INTRO_TYPE === $wp_post->post_type ) {
+			// Bài giới thiệu: no category; badge/breadcrumb use its label, linking home.
+			$article['cat_name'] = usnews_intro_label( $wp_post->ID );
+			$article['cat_url']  = home_url( '/' );
+		}
 		$article['prev'] = $to_card( $prev_post );
 		$article['next'] = $to_card( $next_post );
 	} else {
@@ -165,6 +170,7 @@ function usnews_get_article() {
 	if ( ! empty( $article['real'] ) ) {
 		// Related: the newest other posts in the same category, else the latest posts.
 		$args = array(
+			'post_type'      => get_post_type( (int) $article['id'] ),
 			'posts_per_page' => 2,
 			'post__not_in'   => array( (int) $article['id'] ),
 		);
@@ -173,7 +179,7 @@ function usnews_get_article() {
 		}
 		$article['related'] = usnews_query_cards( $args );
 		if ( count( $article['related'] ) < 2 ) {
-			unset( $args['cat'] );
+			unset( $args['cat'], $args['post_type'] ); // Fall back to the latest news posts.
 			$args['post__not_in'] = array_merge( $args['post__not_in'], array_map( 'intval', wp_list_pluck( $article['related'], 'id' ) ) );
 			$args['posts_per_page'] = 2 - count( $article['related'] );
 			$article['related'] = array_merge( $article['related'], usnews_query_cards( $args ) );

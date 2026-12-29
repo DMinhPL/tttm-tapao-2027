@@ -295,6 +295,20 @@
 		} );
 	}() );
 
+	/*
+	 * Content images linked to their file (block editor "Link to media"):
+	 * open in the lightbox above, one group per page, caption from figcaption.
+	 */
+	document.querySelectorAll( '.article__content a[href]' ).forEach( function ( a ) {
+		var img = a.querySelector( 'img' );
+		if ( ! img || a.hasAttribute( 'data-lightbox' ) || ! /\.(jpe?g|png|gif|webp|avif)(\?.*)?$/i.test( a.getAttribute( 'href' ) ) ) {
+			return;
+		}
+		var cap = a.closest( 'figure' ) && a.closest( 'figure' ).querySelector( 'figcaption' );
+		a.setAttribute( 'data-lightbox', 'content' );
+		a.setAttribute( 'data-caption', cap ? cap.textContent.trim() : ( img.getAttribute( 'alt' ) || '' ) );
+	} );
+
 	/* Reading progress (article pages) */
 	var progress = document.querySelector( '.reading-progress' );
 	var article = document.querySelector( '.article' );
@@ -339,6 +353,73 @@
 			}
 		} );
 	} );
+
+	/*
+	 * Email links: the mailto: still opens the visitor's mail app (when one is
+	 * set up); the address is also copied and a toast confirms it, so visitors
+	 * without a mail app (e.g. Gmail in the browser) can paste it.
+	 */
+	( function () {
+		var toast = null;
+		var timer = null;
+
+		function copyText( text ) {
+			if ( navigator.clipboard && window.isSecureContext ) {
+				return navigator.clipboard.writeText( text ).then( function () {
+					return true;
+				}, function () {
+					return legacyCopy( text );
+				} );
+			}
+			return Promise.resolve( legacyCopy( text ) );
+		}
+
+		// Works on plain http, where navigator.clipboard is unavailable.
+		function legacyCopy( text ) {
+			var area = document.createElement( 'textarea' );
+			var ok = false;
+			area.value = text;
+			area.setAttribute( 'readonly', '' );
+			area.style.cssText = 'position:fixed;top:-1000px;opacity:0';
+			document.body.appendChild( area );
+			area.select();
+			try {
+				ok = document.execCommand( 'copy' );
+			} catch ( err ) {
+				ok = false;
+			}
+			document.body.removeChild( area );
+			return ok;
+		}
+
+		function showToast( message ) {
+			if ( ! toast ) {
+				toast = document.createElement( 'div' );
+				toast.className = 'toast';
+				toast.setAttribute( 'role', 'status' );
+				toast.setAttribute( 'aria-live', 'polite' );
+				document.body.appendChild( toast );
+			}
+			toast.textContent = message;
+			toast.classList.add( 'is-visible' );
+			clearTimeout( timer );
+			timer = setTimeout( function () {
+				toast.classList.remove( 'is-visible' );
+			}, 3500 );
+		}
+
+		document.addEventListener( 'click', function ( e ) {
+			var link = e.target.closest( 'a[href^="mailto:"]' );
+			if ( ! link || e.ctrlKey || e.metaKey || e.shiftKey || 0 !== e.button ) {
+				return;
+			}
+			// Do not preventDefault: the mail app should still open.
+			var address = decodeURIComponent( link.getAttribute( 'href' ).slice( 7 ).split( '?' )[ 0 ] );
+			copyText( address ).then( function ( ok ) {
+				showToast( ok ? 'Đã sao chép địa chỉ email: ' + address : 'Email: ' + address );
+			} );
+		} );
+	}() );
 
 	/*
 	 * Sticky sidebar (see main.css). A sidebar that fits the screen sticks
